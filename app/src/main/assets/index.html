@@ -3,358 +3,381 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>QR ORDER — Full Suite POS & Super Admin</title>
+  <title>QR ORDER V2 — Complete Owner Operating System</title>
   <style>
     :root {
-      --bg: #050607;
-      --bg2: #0A0E0B;
-      --card: #101612;
-      --card2: #151E18;
-      --border: #1F2E24;
-      --neon: #00F05A;
-      --lime: #A3FF3F;
-      --orange: #FF9F1C;
-      --blue: #38BDF8;
-      --danger: #FF4567;
+      --bg: #050505;
+      --card: #111111;
+      --card2: #171717;
+      --border: #222824;
+      --primary: #00F05A;
+      --secondary: #00C8FF;
       --text: #FFFFFF;
       --muted: #9CA3AF;
+      --danger: #FF4545;
+      --warn: #FF9F1C;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 88px; overflow-x: hidden; }
+    body { background: var(--bg); color: var(--text); overflow-x: hidden; padding-bottom: 30px; }
+
+    /* Top Header */
     .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(5, 6, 7, 0.95); backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(5, 5, 5, 0.92); backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .logo-wrap { display: flex; align-items: center; gap: 9px; }
-    .logo-icon {
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-badge {
       width: 34px; height: 34px; border-radius: 10px;
-      background: rgba(0, 240, 90, 0.14); border: 1.5px solid var(--neon);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--neon); font-weight: 900; font-size: 16px;
-      box-shadow: 0 0 14px rgba(0, 240, 90, 0.28);
+      background: rgba(0, 240, 90, 0.14); border: 1.5px solid var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--primary);
+      box-shadow: 0 0 14px rgba(0, 240, 90, 0.25);
     }
-    .logo-title { font-weight: 900; font-size: 16px; line-height: 1.1; }
-    .logo-title span { color: var(--neon); }
-    .logo-sub { font-size: 10px; color: var(--muted); }
-    .live-pill {
-      display: flex; align-items: center; gap: 5px;
-      background: rgba(0, 240, 90, 0.12); border: 1px solid rgba(0, 240, 90, 0.4);
-      color: var(--neon); font-size: 11px; font-weight: 700;
-      padding: 5px 10px; border-radius: 999px;
+    .brand-title { font-weight: 900; font-size: 15px; letter-spacing: 0.4px; }
+    .brand-title span { color: var(--primary); }
+    .branch-select {
+      background: var(--card); color: #fff; border: 1px solid var(--border);
+      padding: 6px 9px; border-radius: 9px; font-size: 11px; font-weight: 700;
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 8px var(--neon); }
-    .nav-strip {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
-      padding: 9px 10px; background: var(--bg2); border-bottom: 1px solid var(--border);
+    .icon-pill {
+      background: var(--card); border: 1px solid var(--border); color: #fff;
+      padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; position: relative;
     }
-    .nav-btn {
-      background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      padding: 8px 2px; border-radius: 9px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    .notif-dot {
+      position: absolute; top: -3px; right: -3px; width: 9px; height: 9px;
+      background: var(--danger); border-radius: 50%;
     }
-    .nav-btn.active {
-      background: var(--neon); color: #050607; border-color: var(--neon);
-      box-shadow: 0 0 14px rgba(0, 240, 90, 0.35);
+
+    /* 16-Module Navigation Strip */
+    .nav-scroller {
+      display: flex; gap: 6px; overflow-x: auto; padding: 9px 12px;
+      background: #090909; border-bottom: 1px solid var(--border);
+      position: sticky; top: 55px; z-index: 45;
     }
-    .screen { display: none; padding: 12px; }
-    .screen.active { display: block; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 13px; margin-bottom: 12px;
-    }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .input-dark {
-      background: var(--bg2); border: 1px solid var(--border); color: #fff;
-      padding: 9px 12px; border-radius: 10px; font-size: 13px; width: 100%;
-    }
-    .btn-neon {
-      background: var(--neon); color: #050607; border: none;
-      padding: 10px 14px; border-radius: 11px; font-weight: 900; font-size: 12px; cursor: pointer;
-    }
-    .btn-add-orange {
-      background: var(--orange); color: #050607; border: none;
-      padding: 8px 13px; border-radius: 10px; font-weight: 900; font-size: 12px; cursor: pointer;
-    }
-    .sub-pills {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
-    }
-    .sub-pills::-webkit-scrollbar { display: none; }
-    .sub-pill {
+    .nav-scroller::-webkit-scrollbar { display: none; }
+    .nav-tab {
       background: var(--card); border: 1px solid var(--border); color: var(--muted);
       padding: 7px 12px; border-radius: 10px; font-size: 11.5px; font-weight: 800;
-      white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 5px;
+      white-space: nowrap; cursor: pointer; transition: 0.18s;
     }
-    .sub-pill.active {
-      background: linear-gradient(90deg, #00F05A, #16A34A);
-      color: #050607; border-color: var(--neon);
+    .nav-tab.active {
+      background: var(--primary); color: #050505; border-color: var(--primary);
+      box-shadow: 0 0 14px rgba(0, 240, 90, 0.35);
     }
-    .kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .kpi-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
-    .kpi-num { font-size: 16px; font-weight: 900; color: #fff; margin-top: 3px; }
-    .kpi-num.green { color: var(--neon); }
-    .chart-box { width: 100%; height: 110px; margin-top: 8px; }
-    .hero-banner {
-      position: relative; border-radius: 18px; overflow: hidden;
-      border: 1px solid var(--border); margin-bottom: 12px; height: 138px;
-      background: linear-gradient(135deg, #1b281f 0%, #090d0a 100%);
+
+    /* Layout & Glass Cards */
+    .page { display: none; padding: 12px; max-width: 1280px; margin: 0 auto; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: rgba(17, 17, 17, 0.92); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 13px; margin-bottom: 12px;
     }
-    .hero-banner img { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
-    .hero-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(5,6,7,0.96) 15%, rgba(5,6,7,0.25) 100%);
-      padding: 14px; display: flex; flex-direction: column; justify-content: flex-end;
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .sec-title { font-size: 15px; font-weight: 900; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (min-width: 768px) {
+      .grid-2 { grid-template-columns: repeat(4, 1fr); }
+      .grid-3 { grid-template-columns: repeat(6, 1fr); }
     }
-    .table-tag {
-      position: absolute; top: 10px; right: 10px;
-      background: var(--neon); color: #050607; font-weight: 900; font-size: 11px;
-      padding: 4px 10px; border-radius: 8px;
+
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px;
     }
-    .url-bar {
-      position: absolute; top: 10px; left: 10px;
-      background: rgba(5,6,7,0.82); border: 1px solid var(--border);
-      color: var(--neon); font-size: 10px; padding: 4px 9px; border-radius: 999px;
+    .kpi-lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 17px; font-weight: 900; margin-top: 4px; }
+    .c-green { color: var(--primary); }
+    .c-cyan { color: var(--secondary); }
+    .c-red { color: var(--danger); }
+    .c-warn { color: var(--warn); }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none; border-radius: 10px; padding: 8px 12px; font-size: 11.5px;
+      font-weight: 900; cursor: pointer; transition: 0.15s;
     }
-    .svc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
-    .svc-pill {
-      background: var(--bg2); border: 1px solid rgba(0, 240, 90, 0.3);
-      color: var(--text); border-radius: 11px; padding: 8px 4px;
-      font-size: 10px; font-weight: 700; text-align: center; cursor: pointer;
+    .btn-primary { background: var(--primary); color: #050505; }
+    .btn-cyan { background: var(--secondary); color: #050505; }
+    .btn-danger { background: rgba(255, 69, 69, 0.16); color: var(--danger); border: 1px solid rgba(255, 69, 69, 0.4); }
+    .btn-dark { background: var(--card2); color: #fff; border: 1px solid var(--border); }
+    .inp {
+      background: #0A0A0A; border: 1px solid var(--border); color: #fff;
+      padding: 8px 11px; border-radius: 10px; font-size: 12.5px; width: 100%;
     }
-    .svc-pill span { display: block; font-size: 15px; margin-bottom: 2px; }
-    .food-card {
-      display: flex; align-items: center; gap: 12px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 10px; margin-bottom: 10px;
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer;
     }
-    .food-img {
-      width: 68px; height: 68px; border-radius: 12px; object-fit: cover;
-      background: #1a241e; flex-shrink: 0; border: 1px solid var(--border);
+    .chip.active { background: var(--primary); color: #050505; border-color: var(--primary); }
+
+    .badge {
+      padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; display: inline-block;
     }
-    .food-info { flex: 1; }
-    .food-name { font-weight: 800; font-size: 13.5px; }
-    .food-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .food-price { font-weight: 900; font-size: 14px; color: var(--neon); margin-top: 4px; }
-    .kds-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .kds-ticket {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px; display: flex; flex-direction: column; justify-content: space-between;
+    .b-green { background: rgba(0, 240, 90, 0.16); color: var(--primary); }
+    .b-cyan { background: rgba(0, 200, 255, 0.16); color: var(--secondary); }
+    .b-warn { background: rgba(255, 159, 28, 0.16); color: var(--warn); }
+    .b-red { background: rgba(255, 69, 69, 0.16); color: var(--danger); }
+
+    .list-item {
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .kds-badge { display: inline-block; font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; }
-    .st-new { background: var(--neon); color: #050607; }
-    .st-prep { background: var(--orange); color: #050607; }
-    .st-ready { background: var(--blue); color: #050607; }
-    .st-served { background: #26332B; color: var(--muted); }
-    .upgrade-banner {
-      background: linear-gradient(135deg, #0D2615 0%, #111914 100%);
-      border: 1px solid rgba(0, 240, 90, 0.45);
-      border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center;
+    .list-item:last-child { border-bottom: none; }
+
+    /* Table Floor Grid */
+    .floor-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    @media (min-width: 768px) { .floor-grid { grid-template-columns: repeat(4, 1fr); } }
+    .tbl-box {
+      background: var(--card2); border: 1.5px solid var(--border); border-radius: 14px; padding: 11px;
     }
-    .list-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12.5px;
+    .tbl-box.occupied { border-color: var(--warn); }
+    .tbl-box.available { border-color: rgba(0, 240, 90, 0.45); }
+    .tbl-box.cleaning { border-color: var(--secondary); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.82);
+      display: none; align-items: center; justify-content: center; padding: 14px;
     }
-    .list-row:last-child { border-bottom: none; }
-    .badge-active {
-      background: rgba(0, 240, 90, 0.16); color: var(--neon);
-      padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 800;
-    }
-    .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: rgba(11, 15, 12, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); padding: 10px 14px;
-      display: flex; justify-content: space-between; align-items: center;
+    .modal-card {
+      background: #111111; border: 1px solid var(--primary); border-radius: 18px;
+      padding: 16px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
     }
     .toast {
-      position: fixed; top: 64px; left: 14px; right: 14px; z-index: 60;
-      background: #101612; border: 1px solid var(--neon); color: #fff;
-      padding: 11px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
-      display: none;
+      position: fixed; bottom: 16px; left: 14px; right: 14px; z-index: 90;
+      background: #111111; border: 1px solid var(--primary); color: #fff;
+      padding: 11px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; display: none;
     }
   </style>
 </head>
 <body>
+
+  <!-- TOP BAR -->
   <div class="topbar">
-    <div class="logo-wrap">
-      <div class="logo-icon">🍴</div>
+    <div class="brand">
+      <div class="brand-badge">QR</div>
       <div>
-        <div class="logo-title">QR <span>ORDER</span></div>
-        <div class="logo-sub">Scan. Order. Enjoy.</div>
+        <div class="brand-title">QR ORDER <span>V2</span></div>
+        <div style="font-size:10px;color:var(--muted);" id="liveStatusSubtitle">● Restaurant Operating System</div>
       </div>
     </div>
-    <div class="live-pill"><span class="dot"></span> <span id="shopStatusText">Live</span></div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <select id="branchSwitcher" class="branch-select" onchange="switchBranch()">
+        <option value="Main Branch — Kochi">Branch: Kochi</option>
+        <option value="Branch 02 — Trivandrum">Branch: TVM</option>
+        <option value="Branch 03 — Bengaluru">Branch: BLR</option>
+      </select>
+      <button class="icon-pill" onclick="openPage('notifPage', null)">🔔<span class="notif-dot" id="notifDot"></span></button>
+      <button class="icon-pill" style="border-color:var(--primary);color:var(--primary);" onclick="toggleRestaurantOpen()" id="openStatusBtn">OPEN</button>
+    </div>
   </div>
 
-  <div class="nav-strip">
-    <button class="nav-btn active" onclick="openTab('menuScreen', this)">Menu</button>
-    <button class="nav-btn" onclick="openTab('cartScreen', this)">Cart (<span id="navCartCount">2</span>)</button>
-    <button class="nav-btn" onclick="openTab('kdsScreen', this)">Kitchen (<span id="navKdsCount">3</span>)</button>
-    <button class="nav-btn" onclick="openTab('ownerScreen', this)">Owner</button>
-    <button class="nav-btn" onclick="openTab('adminScreen', this)">👑 Admin</button>
+  <!-- 16-MODULE NAVIGATION -->
+  <div class="nav-scroller" id="mainNav">
+    <button class="nav-tab active" onclick="openPage('homePage', this)">1. Dashboard</button>
+    <button class="nav-tab" onclick="openPage('ordersPage', this)">2. Orders</button>
+    <button class="nav-tab" onclick="openPage('tablesPage', this)">3. Tables & QR</button>
+    <button class="nav-tab" onclick="openPage('menuPage', this)">4. Menu</button>
+    <button class="nav-tab" onclick="openPage('kdsPage', this)">5. Kitchen (6)</button>
+    <button class="nav-tab" onclick="openPage('staffPage', this)">6. Staff & RBAC</button>
+    <button class="nav-tab" onclick="openPage('servicePage', this)">7. Guest Requests</button>
+    <button class="nav-tab" onclick="openPage('paymentsPage', this)">8. Payments & GST</button>
+    <button class="nav-tab" onclick="openPage('inventoryPage', this)">9. Inventory</button>
+    <button class="nav-tab" onclick="openPage('reportsPage', this)">10. Analytics</button>
+    <button class="nav-tab" onclick="openPage('offersPage', this)">11. Offers</button>
+    <button class="nav-tab" onclick="openPage('settingsPage', this)">12. Settings</button>
+    <button class="nav-tab" onclick="openPage('securityPage', this)">13. Security</button>
+    <button class="nav-tab" onclick="openPage('notifPage', this)">14. Alerts</button>
+    <button class="nav-tab" onclick="openPage('branchPage', this)">15. Branches</button>
+    <button class="nav-tab" onclick="openPage('logsPage', this)">16. Audit Logs</button>
   </div>
 
-  <!-- 1. GUEST MENU -->
-  <div id="menuScreen" class="screen active">
-    <div class="hero-banner">
-      <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=75" alt="The Food Court" />
-      <div class="url-bar">🔒 qrorder.in/menu/06</div>
-      <div class="table-tag" id="bannerTableTag">TABLE #06</div>
-      <div class="hero-overlay">
-        <div style="font-size:18px;font-weight:900;">The Food Court</div>
-        <div style="font-size:11px;color:var(--lime);">Good Food. Good Mood. • Zero-App Browser Menu</div>
+  <!-- ================= 1. OWNER HOME DASHBOARD ================= -->
+  <div id="homePage" class="page active">
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div class="kpi"><div class="kpi-lbl">Today's Sales</div><div class="kpi-val c-green" id="kpiTodaySales">₹24,850</div></div>
+      <div class="kpi"><div class="kpi-lbl">Today's Orders</div><div class="kpi-val" id="kpiTodayOrders">68</div></div>
+      <div class="kpi"><div class="kpi-lbl">Pending Orders</div><div class="kpi-val c-warn" id="kpiPendingOrders">4</div></div>
+      <div class="kpi"><div class="kpi-lbl">Completed</div><div class="kpi-val c-green" id="kpiCompletedOrders">61</div></div>
+      <div class="kpi"><div class="kpi-lbl">Cancelled</div><div class="kpi-val c-red" id="kpiCancelledOrders">3</div></div>
+      <div class="kpi"><div class="kpi-lbl">Active Tables</div><div class="kpi-val c-warn" id="kpiActiveTables">5 / 8</div></div>
+      <div class="kpi"><div class="kpi-lbl">Available Tables</div><div class="kpi-val c-green" id="kpiAvailTables">3</div></div>
+      <div class="kpi"><div class="kpi-lbl">Avg Order Value</div><div class="kpi-val c-cyan" id="kpiAov">₹365</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total Customers</div><div class="kpi-val">1,420</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total Revenue</div><div class="kpi-val c-green">₹4,92,300</div></div>
+      <div class="kpi"><div class="kpi-lbl">Today's Profit</div><div class="kpi-val c-green" id="kpiProfit">₹14,120</div></div>
+      <div class="kpi"><div class="kpi-lbl">Pending Payments</div><div class="kpi-val c-red" id="kpiPendingPay">₹1,240</div></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">Revenue Graph (<span id="graphPeriodLbl">Daily</span>)</div>
+        <div style="display:flex;gap:4px;">
+          <button class="chip active" onclick="setGraphPeriod('Daily', '₹24,850', this)">Daily</button>
+          <button class="chip" onclick="setGraphPeriod('Weekly', '₹1,68,400', this)">Weekly</button>
+          <button class="chip" onclick="setGraphPeriod('Monthly', '₹4,92,300', this)">Monthly</button>
+          <button class="chip" onclick="setGraphPeriod('Yearly', '₹58,40,000', this)">Yearly</button>
+        </div>
+      </div>
+      <div style="font-size:20px;font-weight:900;color:var(--primary);margin-bottom:6px;" id="graphHighlightVal">₹24,850</div>
+      <svg style="width:100%;height:105px;" viewBox="0 0 320 90" preserveAspectRatio="none">
+        <defs><linearGradient id="gNeon" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00F05A" stop-opacity="0.45"/><stop offset="100%" stop-color="#00F05A" stop-opacity="0"/></linearGradient></defs>
+        <path id="graphArea" d="M0,74 L52,58 L104,64 L156,36 L208,42 L260,18 L320,10 L320,90 L0,90 Z" fill="url(#gNeon)"/>
+        <polyline id="graphLine" fill="none" stroke="#00F05A" stroke-width="3" points="0,74 52,58 104,64 156,36 208,42 260,18 320,10"/>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:8px;">🔥 Best-Selling Products</div>
+        <div class="list-item"><span>1. Charcoal Shawarma</span><strong class="c-green">142 sold</strong></div>
+        <div class="list-item"><span>2. Sharjah Shake</span><strong class="c-green">118 sold</strong></div>
+        <div class="list-item"><span>3. Al Faham Peri-Peri</span><strong class="c-green">94 sold</strong></div>
+      </div>
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:8px;">⚠️ Low-Stock & Staff Activity</div>
+        <div id="homeLowStockList"></div>
+        <div style="font-size:11px;color:var(--secondary);margin-top:8px;">● Kitchen Display 01 & 02 synced • 6 Staff on shift</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="row">
-        <input id="guestInput" class="input-dark" value="Aarav" placeholder="Guest Name" />
-        <select id="tablePicker" class="input-dark" style="width:125px;" onchange="changeTable()">
-          <option value="Table 01">Table 01</option>
-          <option value="Table 04">Table 04</option>
-          <option value="Table 06" selected>Table 06</option>
-          <option value="Table 08">Table 08</option>
-        </select>
-      </div>
-      <div class="svc-row">
-        <div class="svc-pill" onclick="serviceCall('Call Waiter')"><span>🔔</span>Waiter</div>
-        <div class="svc-pill" onclick="serviceCall('Request Water')"><span>💧</span>Water</div>
-        <div class="svc-pill" onclick="serviceCall('Ask For Bill')"><span>🧾</span>Bill</div>
-        <div class="svc-pill" onclick="showToast('Wi-Fi: FoodCourt_5G • Pass: qr2026')"><span>📶</span>Wi-Fi</div>
-      </div>
+      <div class="sec-head"><div class="sec-title">Live Order Activity & Recent Transactions</div><button class="btn btn-primary" onclick="openPage('ordersPage', document.querySelectorAll('.nav-tab')[1])">Manage All →</button></div>
+      <div id="homeLiveOrders"></div>
     </div>
-
-    <div class="sub-pills" id="catStrip"></div>
-    <div id="foodList"></div>
   </div>
 
-  <!-- 2. CART & CHECKOUT -->
-  <div id="cartScreen" class="screen">
+  <!-- ================= 2. ORDER MANAGEMENT ================= -->
+  <div id="ordersPage" class="page">
     <div class="card">
-      <div class="row" style="margin-bottom:10px;">
-        <div style="font-size:16px;font-weight:900;">My Cart • <span id="cartTableLabel" style="color:var(--neon);">Table 06</span></div>
-        <button style="background:none;border:none;color:var(--danger);font-size:12px;font-weight:700;" onclick="clearCart()">Clear</button>
+      <div class="sec-head">
+        <div class="sec-title">Order Management (Real-Time)</div>
+        <button class="btn btn-primary" onclick="openNewOrderModal()">+ New Order</button>
       </div>
-      <div id="cartItemsList"></div>
+      <div class="chip-row" id="orderTypeFilters">
+        <button class="chip active" onclick="filterOrders('type', 'All', this)">All Types</button>
+        <button class="chip" onclick="filterOrders('type', 'Dine-In', this)">Dine-In</button>
+        <button class="chip" onclick="filterOrders('type', 'Takeaway', this)">Takeaway</button>
+        <button class="chip" onclick="filterOrders('type', 'Delivery', this)">Delivery</button>
+        <button class="chip" onclick="filterOrders('type', 'Room Service', this)">Room Service</button>
+      </div>
+      <div class="chip-row" id="orderStatusFilters">
+        <button class="chip active" onclick="filterOrders('status', 'All', this)">All Status</button>
+        <button class="chip" onclick="filterOrders('status', 'Pending', this)">Pending</button>
+        <button class="chip" onclick="filterOrders('status', 'Accepted', this)">Accepted</button>
+        <button class="chip" onclick="filterOrders('status', 'Preparing', this)">Preparing</button>
+        <button class="chip" onclick="filterOrders('status', 'Ready', this)">Ready</button>
+        <button class="chip" onclick="filterOrders('status', 'Served', this)">Served</button>
+        <button class="chip" onclick="filterOrders('status', 'Completed', this)">Completed</button>
+        <button class="chip" onclick="filterOrders('status', 'Cancelled', this)">Cancelled</button>
+      </div>
+      <input class="inp" id="orderSearchInp" placeholder="Search order #, customer, or table..." oninput="renderOrdersList()" />
     </div>
-    <div class="card" id="billSummaryCard">
-      <div class="row" style="font-size:13px;color:var(--muted);margin-bottom:6px;"><span>Subtotal</span><span>₹<span id="subTotalVal">0</span></span></div>
-      <div class="row" style="font-size:13px;color:var(--muted);margin-bottom:10px;"><span>GST (5%)</span><span>₹<span id="gstVal">0</span></span></div>
-      <div class="row" style="font-size:18px;font-weight:900;border-top:1px solid var(--border);padding-top:10px;"><span>Total</span><span style="color:var(--neon);">₹<span id="grandTotalVal">0</span></span></div>
-      <button class="btn-neon" style="width:100%;margin-top:14px;padding:13px;font-size:14px;" onclick="submitOrder()">Proceed to Pay & Order →</button>
+    <div id="ordersContainer"></div>
+  </div>
+
+  <!-- ================= 3. LIVE TABLE MANAGEMENT ================= -->
+  <div id="tablesPage" class="page">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">Visual Restaurant Floor Plan & QR</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-cyan" onclick="mergeTablesPrompt()">Merge Tables</button>
+          <button class="btn btn-primary" onclick="addNewTable()">+ Add Table</button>
+        </div>
+      </div>
+      <div class="floor-grid" id="floorPlanGrid"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" style="margin-bottom:8px;">📅 Table Reservations</div>
+      <div class="list-item"><div><strong>Table 04</strong> • Fahad (4 Guests) • 8:30 PM</div><span class="badge b-cyan">Confirmed</span></div>
+      <div class="list-item"><div><strong>Table 08</strong> • Sneha (6 Guests) • 9:15 PM</div><span class="badge b-warn">VIP Corner</span></div>
     </div>
   </div>
 
-  <!-- 3. KITCHEN KDS -->
-  <div id="kdsScreen" class="screen">
-    <div class="card row">
-      <div>
-        <div style="font-weight:900;font-size:14px;">Kitchen Display • Juice & Grill Master</div>
-        <div style="font-size:11px;color:var(--neon);">● Live Multi-Phone Sync</div>
+  <!-- ================= 4. MENU MANAGEMENT ================= -->
+  <div id="menuPage" class="page">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">Menu Catalog & Modifiers</div>
+        <button class="btn btn-primary" onclick="openAddDishModal()">+ Add Food / Drink</button>
       </div>
-      <button style="background:var(--bg2);border:1px solid var(--border);color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;" onclick="ringKitchen()">🔔 Ring</button>
+      <input class="inp" id="menuSearchInp" placeholder="Search dishes, category, tags..." oninput="renderMenuCatalog()" />
     </div>
-    <div class="kds-grid" id="kdsGrid"></div>
+    <div id="menuCatalogList"></div>
   </div>
 
-  <!-- 4. OWNER FULL SUITE (Matches Reference 3) -->
-  <div id="ownerScreen" class="screen">
-    <div class="card row">
-      <div>
-        <div style="font-size:11px;color:var(--muted);">Restaurant: The Food Court ▾</div>
-        <div style="font-weight:900;font-size:15px;">Rahul Owner • <span style="color:var(--neon);">GROWTH (₹999/mo)</span></div>
-      </div>
-      <button class="btn-neon" id="shopToggleBtn" style="padding:7px 11px;font-size:11px;" onclick="toggleShop()">SHOP OPEN</button>
-    </div>
-
-    <!-- Owner Sidebar Sections Strip -->
-    <div class="sub-pills" id="ownerSubTabs">
-      <button class="sub-pill active" onclick="switchOwnerSection('ownDash', this)">🏠 Dashboard</button>
-      <button class="sub-pill" onclick="switchOwnerSection('ownOrders', this)">🧾 Orders</button>
-      <button class="sub-pill" onclick="switchOwnerSection('ownMenu', this)">🍔 Menu</button>
-      <button class="sub-pill" onclick="switchOwnerSection('ownTables', this)">🪑 Tables</button>
-      <button class="sub-pill" onclick="switchOwnerSection('ownCustomers', this)">👥 Customers</button>
-      <button class="sub-pill" onclick="switchOwnerSection('ownReports', this)">📊 Reports</button>
-      <button class="sub-pill" onclick="switchOwnerSection('ownInventory', this)">📦 Inventory</button>
-      <button class="sub-pill" onclick="switchOwnerSection('ownOffers', this)">🏷️ Offers</button>
-      <button class="sub-pill" onclick="switchOwnerSection('ownSettings', this)">⚙️ Settings</button>
-      <button class="sub-pill" onclick="switchOwnerSection('ownSub', this)">👑 Subscription</button>
-    </div>
-
-    <!-- Owner: Dashboard -->
-    <div id="ownDash" class="owner-sec">
-      <div class="kpi-3">
-        <div class="kpi-box"><div style="font-size:10px;color:var(--muted);">🛒 Total Orders</div><div class="kpi-num" id="ownerOrdersCount">1,248</div><div style="font-size:10px;color:var(--neon);">↑ 12%</div></div>
-        <div class="kpi-box"><div style="font-size:10px;color:var(--muted);">₹ Total Revenue</div><div class="kpi-num green" id="ownerRevCount">₹1,85,420</div><div style="font-size:10px;color:var(--neon);">↑ 18%</div></div>
-        <div class="kpi-box"><div style="font-size:10px;color:var(--muted);">😊 Happy Guests</div><div class="kpi-num">98%</div><div style="font-size:10px;color:var(--neon);">↑ 2%</div></div>
-      </div>
-
-      <div class="card">
-        <div class="row"><div style="font-weight:800;font-size:13px;">Sales Overview</div><div style="font-size:11px;color:var(--neon);">Mon – Sun</div></div>
-        <svg class="chart-box" viewBox="0 0 320 90" preserveAspectRatio="none">
-          <defs><linearGradient id="neonGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00F05A" stop-opacity="0.45"/><stop offset="100%" stop-color="#00F05A" stop-opacity="0"/></linearGradient></defs>
-          <path d="M0,72 L50,55 L100,62 L150,35 L200,44 L260,18 L320,10 L320,90 L0,90 Z" fill="url(#neonGrad)"/>
-          <polyline fill="none" stroke="#00F05A" stroke-width="3" points="0,72 50,55 100,62 150,35 200,44 260,18 320,10"/>
-        </svg>
-        <div class="row" style="font-size:10px;color:var(--muted);margin-top:4px;"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="margin-bottom:6px;"><div style="font-weight:800;font-size:13px;">Recent Orders</div><span style="font-size:11px;color:var(--neon);" onclick="switchOwnerSection('ownOrders', document.querySelectorAll('#ownerSubTabs .sub-pill')[1])">View All →</span></div>
-        <div id="ownerRecentList"></div>
-      </div>
-
-      <div class="upgrade-banner">
+  <!-- ================= 5. KITCHEN DISPLAY MANAGEMENT (6 DEVICES) ================= -->
+  <div id="kdsPage" class="page">
+    <div class="card">
+      <div class="sec-head">
         <div>
-          <div style="font-weight:900;font-size:14px;">Grow Your Restaurant</div>
-          <div style="font-size:12px;color:var(--neon);font-weight:800;">with QR ORDER</div>
+          <div class="sec-title">Kitchen Display Devices (6 Authorized)</div>
+          <div style="font-size:11px;color:var(--primary);">● Protected by Owner PIN (Default: 1234)</div>
         </div>
-        <button class="btn-neon" onclick="switchOwnerSection('ownSub', document.querySelectorAll('#ownerSubTabs .sub-pill')[9])">Upgrade Plan →</button>
+        <button class="btn btn-primary" onclick="registerKdsDevice()">+ Register Device</button>
       </div>
+      <div id="kdsDevicesList"></div>
     </div>
-
-    <!-- Owner: Orders -->
-    <div id="ownOrders" class="owner-sec" style="display:none;">
-      <div class="card"><div style="font-weight:900;margin-bottom:8px;">All Table Orders</div><div id="ownerAllOrders"></div></div>
+    <div class="card">
+      <div class="sec-title" style="margin-bottom:8px;">🔐 Device Login & Access History</div>
+      <div id="deviceLoginLogs"></div>
     </div>
+  </div>
 
-    <!-- Owner: Menu Manager -->
-    <div id="ownMenu" class="owner-sec" style="display:none;">
-      <div class="card">
-        <div style="font-weight:900;margin-bottom:8px;">+ Add New Dish to Menu</div>
-        <input id="newDishName" class="input-dark" placeholder="Dish Name (e.g. Avil Milk Special)" style="margin-bottom:8px;" />
-        <div class="row" style="margin-bottom:8px;">
-          <input id="newDishPrice" type="number" class="input-dark" placeholder="Price ₹" />
-          <select id="newDishCat" class="input-dark"><option>Juice</option><option>Shawarma</option><option>Grill</option><option>Biryani</option></select>
-        </div>
-        <button class="btn-neon" style="width:100%;" onclick="addNewDish()">Add Item to Live Menu</button>
+  <!-- ================= 6. STAFF MANAGEMENT & RBAC ================= -->
+  <div id="staffPage" class="page">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">Staff Management & Role-Based Access</div>
+        <button class="btn btn-primary" onclick="openAddStaffModal()">+ Add Employee</button>
       </div>
-      <div class="card"><div style="font-weight:900;margin-bottom:8px;">Active Menu Items (<span id="menuTotalCount">5</span>)</div><div id="ownerMenuList"></div></div>
+      <div id="staffListContainer"></div>
     </div>
+  </div>
 
-    <!-- Owner: Tables & QR -->
-    <div id="ownTables" class="owner-sec" style="display:none;">
-      <div class="card">
-        <div style="font-weight:900;margin-bottom:8px;">Active Tables & QR Links</div>
-        <div class="list-row"><div><strong>Table 01</strong> • 4 Seats</div><span class="badge-active">Available</span></div>
-        <div class="list-row"><div><strong>Table 04</strong> • 2 Seats</div><span class="badge-active">Available</span></div>
-        <div class="list-row"><div><strong>Table 06</strong> • Aarav (₹399)</div><span style="color:var(--orange);font-weight:800;font-size:11px;">Occupied</span></div>
-        <div class="list-row"><div><strong>Table 07</strong> • Zoya (₹299)</div><span style="color:var(--orange);font-weight:800;font-size:11px;">Occupied</span></div>
-        <div class="list-row"><div><strong>Table 08</strong> • Kabir (₹379)</div><span style="color:var(--orange);font-weight:800;font-size:11px;">Occupied</span></div>
+  <!-- ================= 7. CUSTOMER SERVICE REQUESTS ================= -->
+  <div id="servicePage" class="page">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">Live QR Menu Service Requests</div>
+        <span class="badge b-green">Avg Response: 1m 40s</span>
       </div>
+      <div id="serviceReqList"></div>
     </div>
+  </div>
 
-    <!-- Owner: Customers -->
-    <div id="ownCustomers" class="owner-sec" style="display:none;">
-      <div class="card">
-        <div style="font-weight:900;margin-bottom:8px;">Repeat Guests CRM</div>
-        <div class="list-row"><div><strong>Aarav</strong><div style="font-size:11px;color:var(--muted);">14 Visits • Fav: Charcoal Shawarma</div></div><span style="color:var(--neon);font-weight:800;">₹4,850</span></div>
-        <div class="list-row"><div><strong>Zoya</strong><div style="font-size:11px;color:var(--muted);">9 Visits • Fav: Sharjah Shake</div></div><span style="color:var(--neon);font-weight:800;">₹2,910</span></div>
-        <div class="list-row"><div><strong>Kabir</strong><div style="font-size:11px;color:var(--muted);">6 Visits • Fav: Chicken Dum Biryani</div></div><span style="color:var(--neon);font-weight:800;">₹2,140</span></div>
+  <!-- ================= 8. PAYMENTS & GST BILLING ================= -->
+  <div id="paymentsPage" class="page">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">Verified Payments & GST Billing</div>
+        <button class="btn btn-cyan" onclick="dailyCashClosing()">Daily Cash Closing</button>
       </div>
+      <div style="font-size:11px;color:var(--warn);margin-bottom:10px;">
+        🛡️ Security Rule: Payments are NEVER marked Paid without server-side gateway/cashier confirmation.
+      </div>
+      <div id="paymentsLedgerList"></div>
     </div>
+  </div>
 
-    <!-- Owner: Reports -->
-    <div id="ownReports" class="owner-sec" style="display:none;">
-      <div class="card">
-        <div style="font-weight:900;margin-bottom:8px;">Daily Profit & Tax Summary</div>
-        <d
+  <!-- ================= 9. INVENTORY MANAGEMENT ================= -->
+  <div id="inventoryPage" class="page">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">Recipe-Linked Stock & Suppliers</div>
+        <button class="btn btn-primary" onclick="restockAllLow()">+ Record Stock Purchase</button>
+      </div>
+      <div id="inventoryList"></div>
+    </div>
+  </div>
+
+  <!-- ================= 10. ANALYTICS & REPORTS ================= -->
+  <div id="reportsPage" class="page">
+ 
